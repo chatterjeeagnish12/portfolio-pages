@@ -379,6 +379,13 @@ a.frame{cursor:none}
   transition:background-color .45s ease
 }
 .stills.copy::after{background-color:#09090b82}
+/* Fade the rotating backdrop to matte black before the reading area. */
+.about,.contact{
+  background:linear-gradient(to bottom,transparent,var(--bg) min(8vh,72px));
+}
+.about{
+  background:linear-gradient(to bottom,transparent,var(--bg) min(8vh,72px),var(--bg) calc(100% - min(5vh,48px)),transparent);
+}
 .gallery,.chap,.about,.contact{--mid:#c1c1c1}
 .chap .label,.choices button{color:#e8e8e8}
 .choices button,.choices small{text-shadow:0 1px 3px #000,0 1px 10px #0009}
