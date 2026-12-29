@@ -815,7 +815,7 @@ function jump(g) {
   const ramp = (n, a, b) => easeFade(clamp((n - a) / (b - a)));
   // Lead with a sharp still, then leave a faint, defocused image behind the films.
   const workVeil = (y, vh, top, bottom) =>
-    ramp((y + vh - top) / vh, .18, .76) * (1 - ramp((y + vh - bottom) / vh, .02, .8));
+    ramp((y + vh - top) / vh, .10, .49) * (1 - ramp((y + vh - bottom) / vh, .02, .8));
   let lastDefocus = '';
   let activeSlide, requestedImage, small, previousPhoto;
   // Move all assignments around the same shuffled ring, without advancing a film.
