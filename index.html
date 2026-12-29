@@ -1252,7 +1252,7 @@ function jump(g) {
       hero.style.transform = `translate3d(${mx * -8}px,${my * -1.2 - 3 * heroExit}vh,0) scale(${1 - heroExit * .035})`;
       hero.style.filter = `blur(${heroExit * 5}px)`;
       herobg.style.transform = `translate3d(${mx * 12}px,${my * 9}px,0) scale(${1.04 + ip * .08})`;
-      herobg.style.setProperty('--hero-defocus', (2.2 * (1 - heroExit) + 14 * heroRecede) + 'px');
+      herobg.style.setProperty('--hero-defocus', (14 * heroRecede) + 'px');
     }
     hero.style.opacity = 1 - heroExit;
     herobg.style.opacity = 1 - heroRecede;
