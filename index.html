@@ -182,6 +182,10 @@ a.frame{cursor:none}
 .meta div{text-align:center}
 .meta dt{font-weight:650;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--mid)}
 .meta dd{margin:4px 0 0;font-size:13px;font-weight:500}
+.post.top .meta.project-notes{flex-direction:column;align-items:center;gap:9px;text-align:center;width:min(540px,86vw)}
+.project-notes p{margin:0;font-size:clamp(13px,1.55vw,16px);line-height:1.4;font-weight:400;text-wrap:pretty}
+.project-notes dl{margin:0}
+.project-notes dd{margin-top:2px}
 
 /* cursor */
 .cursor{position:fixed;left:0;top:0;z-index:30;pointer-events:none;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#fff;mix-blend-mode:difference;transition:width .35s cubic-bezier(.2,.8,.2,1),height .35s cubic-bezier(.2,.8,.2,1),margin .35s cubic-bezier(.2,.8,.2,1);display:grid;place-items:center}
@@ -511,16 +515,14 @@ const WORK = [
       {"t":"Pagal","m":[["Role","Associate DOP"],["Artist","Zephyrtone"]],"f":[["work/yt-O0nDZVUlEfA.jpg",1.778,{"c":1,"yt":"O0nDZVUlEfA","u":"https://www.youtube.com/watch?v=O0nDZVUlEfA"}]]},
       {"t":"Kana Yaari","m":[["Role","Associate DOP"],["Artist","Kaifi Khalil"],["Format","Fan-made MV"]],"f":[["work/yt-Pk1tTQiF2t8.jpg",1.778,{"c":1,"yt":"Pk1tTQiF2t8","u":"https://www.youtube.com/watch?v=Pk1tTQiF2t8"}]]},
     ]},
-    {"name":"Documentaries & Personal Work","short":"Docs & Personal","slug":"dop-horizontal-documentaries-personal-work","items":[
-      {"t":"A New Light","m":[["Role","DOP"]],"f":[["work/new-light.jpg",1.778,{"c":1,"v":"work/new-light.mp4","u":"https://www.instagram.com/reel/DTAbbhwD66B/"}]]},
-      {"t":"Where Is the Kid’s Home?","m":[["Role","DOP"]],"f":[["work/yt-mxee_eCOsY4.jpg",1.778,{"c":1,"yt":"mxee_eCOsY4","start":763,"u":"https://www.youtube.com/watch?v=mxee_eCOsY4&t=763s"}]]},
-      {"t":"Is This Your City?","m":[["Role","DOP"]],"f":[["24.jpg",1.778,{"c":1,"v":"work/your-city.mp4","u":"https://www.instagram.com/reel/CxyIYniRoZh/"}]]},
-      {"t":"Lost Memories, Time & Space","m":[["Role","DOP"]],"f":[["25.jpg",1.778,{"c":1,"v":"work/lost-memories.mp4","u":"https://www.instagram.com/reel/Cy05A4iRCat/"}]]},
-      {"t":"A Day in Life of Mitro’s Ceramic Cafe","m":[["Role","DOP"]],"f":[["work/mitro-poster.jpg",1.778,{"c":1,"v":"work/mitro.mp4","u":"https://www.instagram.com/reel/C1589zGLOGo/"}]]},
-    ]},
     {"name":"Fashion Films","short":"Fashion Films","slug":"verticals-fashion-films","items":[
       {"t":"In Silence, In Chaos","m":[["Role","DOP"]],"f":[["work/in-silence.jpg",0.562,{"c":1,"v":"work/in-silence.mp4","u":"https://www.instagram.com/reel/C8PIO-fvhNK/"}]]},
       {"t":"Ishaaron","m":[["Role","DOP"]],"f":[["work/isharon.jpg",0.562,{"c":1,"v":"work/isharon.mp4","u":"https://instagram.com/reel/C4xuk2nPvGZ/"}]]},
+    ]},
+    {"name":"Documentaries & Personal Work","short":"Docs & Personal","slug":"dop-horizontal-documentaries-personal-work","items":[
+      {"t":"A New Light","d":"A few memories from a family trip to Arunachal Pradesh in April 2025. It might have been the last time we’d all get to travel together.","m":[["Shot and edited by","Agnish Chatterjee"]],"f":[["work/new-light.jpg",1.778,{"c":1,"v":"work/new-light.mp4","u":"https://www.instagram.com/reel/DTAbbhwD66B/"}]]},
+      {"t":"Where Is the Kid’s Home?","d":"I followed a young boy on the streets of Calcutta, looking at what it means to find home among strangers.","m":[["Shot and edited by","Agnish Chatterjee"]],"f":[["work/yt-mxee_eCOsY4.jpg",1.778,{"c":1,"yt":"mxee_eCOsY4","start":763,"u":"https://www.youtube.com/watch?v=mxee_eCOsY4&t=763s"}]]},
+      {"t":"A Day in Life of Mitro’s Ceramic Cafe","d":"I spent the first day of the year filming friends at Mitro’s studio, hands in clay, doing what they love.","m":[["Shot and edited by","Agnish Chatterjee"]],"f":[["work/mitro-poster.jpg",1.778,{"c":1,"v":"work/mitro.mp4","u":"https://www.instagram.com/reel/C1589zGLOGo/"}]]},
     ]},
   ]},
   {"name":"Commercial / Social","heading":"Commercial /\nSocial","pre":"Brand films and vertical work","groups":[
@@ -611,10 +613,13 @@ function addProject(item, gallery) {
     return `<a draggable="false" class="frame color" data-r="${ratio}"${yt} href="${esc(x.u)}" target="_blank" rel="noopener" aria-label="Watch ${esc(label)}"><img draggable="false" src="media/${src}" alt="${esc(label)}" loading="lazy" decoding="async">${vid}${cap}<span class="shine"></span></a>`;
   }).join('');
   const meta = item.m.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
+  const notes = item.d
+    ? `<div class="meta project-notes"><p>${esc(item.d)}</p><dl>${meta}</dl></div>`
+    : `<dl class="meta">${meta}</dl>`;
   a.innerHTML = `<div class="pose"><div class="card">
       <span class="num">${pad(n)}</span>
       ${frames}<h2 class="title${item.t.length > 18 ? ' long' : ''}"></h2>
-      <dl class="meta">${meta}</dl></div></div>`;
+      ${notes}</div></div>`;
   setTitle(a.querySelector('.title'), item.t);
   gallery.rail.querySelector('.deck').appendChild(a);
 }
