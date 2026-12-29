@@ -469,6 +469,19 @@ a.frame{cursor:none}
 .studio-reel .brand-sequence img{max-height:38px}
 .reel-name{font-size:clamp(9px,1.12vw,11px);line-height:1.12;color:#d2d2d2;font-weight:500}
 @media (max-width:540px){.brand-reel h3{max-inline-size:8em}}
+
+/* Phones use a single, clipped strip instead of wrapping tabs over the title. */
+@media (max-width:760px) and (pointer:coarse), (max-width:950px) and (max-height:550px) and (pointer:coarse){
+  .gallery.grouped .tabs{
+    display:flex;flex-wrap:nowrap;justify-content:flex-start;column-gap:clamp(17px,5vw,28px);
+    padding-inline:18px;overflow:hidden;
+    mask-image:linear-gradient(to right,transparent,#000 11px,#000 calc(100% - 14px),transparent)
+  }
+  .gallery.grouped .tabs > button{flex:0 0 auto;min-height:36px;font-size:16px;padding-block:6px}
+  .gallery.grouped .tabs > button:first-child{margin-inline-start:auto}
+  .gallery.grouped .tabs > button:last-child{margin-inline-end:auto}
+}
+
 </style>
 </head>
 <body>
@@ -697,6 +710,8 @@ const setTitle = (el, text) => {
 };
 const pad = n => String(n).padStart(2, '0');
 const segs = [];
+const compactGalleryTabs = matchMedia('(max-width:760px) and (pointer:coarse), (max-width:950px) and (max-height:550px) and (pointer:coarse)');
+const tabReducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let n = 0;
 function addProject(item, gallery) {
   n++;
@@ -828,6 +843,23 @@ for (const section of WORK) {
   });
 }
 
+function centerGalleryTab(g, animate = false) {
+  const bar = g.chapter.tabs;
+  if (!compactGalleryTabs.matches || !bar || !g.tab || !bar.clientWidth) return;
+  const left = g.tab.offsetLeft - (bar.clientWidth - g.tab.offsetWidth) / 2;
+  bar.scrollTo({ left: Math.max(0,left), behavior: animate && !tabReducedMotion.matches ? 'smooth' : 'instant' });
+}
+function syncGalleryTabs(reset = false) {
+  if (!compactGalleryTabs.matches && !reset) return;
+  for (const g of segs) {
+    if (g.chapter.selected !== g || !g.chapter.tabs) continue;
+    if (compactGalleryTabs.matches) centerGalleryTab(g);
+    else g.chapter.tabs.scrollLeft = 0;
+  }
+}
+compactGalleryTabs.addEventListener('change', () => syncGalleryTabs(true));
+addEventListener('resize', () => syncGalleryTabs());
+document.fonts.ready.then(() => syncGalleryTabs());
 function selectDeck(g) {
   const chapter = g.chapter;
   if (chapter.selected === g) return;
@@ -840,6 +872,7 @@ function selectDeck(g) {
       deck.tab.tabIndex = selected ? 0 : -1;
     }
   }
+  centerGalleryTab(g,true);
 }
 function jump(g) {
   selectDeck(g);
@@ -1240,7 +1273,7 @@ function jump(g) {
         p.shift = (top - bottom) / 2;
         return innerHeight - top - bottom;
       }
-      const headroom = !p.grouped ? 54 : innerHeight <= 550 ? 79 : innerWidth <= 1130 ? 103 : 64;
+      const headroom = !p.grouped ? 54 : innerHeight <= 550 ? (compactGalleryTabs.matches ? 94 : 79) : innerWidth <= 1130 ? 103 : 64;
       return innerHeight - 2 * Math.max(above + headroom, below + bottomSpace);
     });
     for (const p of posts) {
