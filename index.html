@@ -43,7 +43,7 @@ img{display:block;max-width:100%}
   font-display:swap;
   src:url(fonts/inter-tight-latin.woff2) format("woff2");
 }
-.intro{height:220vh;position:relative;margin-bottom:-24vh}
+.intro{height:315vh;position:relative;margin-bottom:-24vh}
 .intro .stick{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;display:grid;align-items:center;padding:0 5.4vw}
 .intro .bgimg{
   position:absolute;inset:-6% -19.5% -6% 13.5%;background:50% 54%/cover no-repeat;
@@ -821,6 +821,7 @@ function jump(g) {
     copy: el.id === 'about' || el.id === 'contact'
   }));
   const aboutSection = sections.find(section => section.el.id === 'about');
+  const contactSection = sections.find(section => section.el.id === 'contact');
   const workSections = sections.filter(section => section.chapter);
   const easeFade = t => t * t * (3 - 2 * t);
   const ramp = (n, a, b) => easeFade(clamp((n - a) / (b - a)));
@@ -881,11 +882,12 @@ function jump(g) {
   }
 
   function syncBackdrop(y, vh, introProgress) {
-    const coverage = clamp((introProgress - .22) / .65);
-    // Ease out the fixed image before the Bio enters and restore it after About.
-    const aboutIn = easeFade(clamp((y - aboutSection.top + 1.35 * vh) / (.70 * vh)));
+    // Finish the first image handoff before Featured Work ever becomes visible.
+    const coverage = ramp(introProgress, .20, .43);
+    // About and Contact use the same viewport-relative approach to matte black.
+    const readingIn = section => ramp(y, section.top - 1.35 * vh, section.top - .65 * vh);
     const aboutOut = ramp(y, aboutSection.bottom - .48 * vh, aboutSection.bottom);
-    const darkness = aboutIn * (1 - aboutOut);
+    const darkness = Math.max(readingIn(aboutSection) * (1 - aboutOut), readingIn(contactSection));
     let veil = 0;
     for (const work of workSections) {
       if (work.top > y + vh) break;
@@ -898,7 +900,7 @@ function jump(g) {
       backdrop.style.setProperty('--work-defocus', defocus);
       lastDefocus = defocus;
     }
-    const photoCanRotate = coverage === 1 && darkness === 0 && (veil === 0 || veil === 1);
+    const photoCanRotate = coverage === 1 && darkness === 0 && veil === 1;
     if (onStage !== photoCanRotate) {
       onStage = photoCanRotate;
       schedulePhoto();
@@ -907,7 +909,8 @@ function jump(g) {
     let section = sections[0];
     for (const candidate of sections) {
       // Do not crossfade to a new still until the current image has started dimming.
-      if (candidate.top > y + vh * (candidate.chapter ? .43 : .65)) break;
+      const photoLead = candidate.chapter ? .43 : candidate.el.classList.contains('chap') ? .88 : .65;
+      if (candidate.top > y + vh * photoLead) break;
       section = candidate;
     }
     const deck = section.chapter?.selected;
@@ -1133,6 +1136,7 @@ function jump(g) {
 
   const hero = document.getElementById('hero'), herobg = document.getElementById('herobg');
   const featuredLead = document.getElementById('featured-lead');
+  const intro = hero.closest('.intro');
   const portrait = document.getElementById('portrait');
   const bar = document.getElementById('bar'), cur = document.getElementById('cur'), chapEl = document.getElementById('chapname');
   let lastCur = '', lastChap = null;
@@ -1230,13 +1234,13 @@ function jump(g) {
     bar.style.transform = `scaleX(${clamp(y / (document.documentElement.scrollHeight - vh))})`;
 
     // intro
-    const ip = clamp(y / (vh * 1.2));
+    const ip = clamp(y / Math.max(vh, intro.offsetHeight - vh));
     guide.style.opacity = clamp(1 - ip * 2);
     guide.style.visibility = ip < .5 ? "visible" : "hidden";
-    const heroExit = ramp(ip, .13, .52);
-    const heroRecede = ramp(ip, .62, 1);
-    // Use the existing opening beat, not another section or another gallery.
-    const featuredIn = ramp(ip, .43, .62), featuredOut = ramp(ip, .81, .99);
+    const heroExit = ramp(ip, .07, .34);
+    const heroRecede = ramp(ip, .23, .46);
+    // New still, title, then still alone again. The gallery dims it afterward.
+    const featuredIn = ramp(ip, .50, .63), featuredOut = ramp(ip, .79, .87);
     const featuredAlpha = featuredIn * (1 - featuredOut);
     featuredLead.style.opacity = featuredAlpha;
     featuredLead.style.visibility = featuredAlpha > 0 ? 'visible' : 'hidden';
@@ -1257,7 +1261,7 @@ function jump(g) {
     for (const c of chaps) {
       const top = c.el.offsetTop, h = c.el.offsetHeight;
       const prog = clamp((y - top + vh) / h);
-      const enter = ramp(prog, .16, .45);
+      const enter = ramp(prog, .26, .51);
       const exit = ramp(prog, .69, .87);
       const alpha = enter * (1 - exit);
       c.plane.style.visibility = alpha > 0 ? 'visible' : 'hidden';
