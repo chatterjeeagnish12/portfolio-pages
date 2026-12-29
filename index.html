@@ -184,7 +184,7 @@ a.frame{cursor:none}
 .meta dd{margin:4px 0 0;font-size:13px;font-weight:500}
 .post.top .meta.project-notes{flex-direction:column;align-items:center;gap:9px;text-align:center;width:min(540px,86vw)}
 .project-notes p{margin:0;font-size:clamp(13px,1.55vw,16px);line-height:1.4;font-weight:400;text-wrap:pretty}
-.project-notes dl{margin:0;display:flex;justify-content:center;flex-wrap:wrap;column-gap:clamp(14px,3vw,32px);row-gap:5px}
+.project-notes dl{margin:0}
 .project-notes dd{margin-top:2px}
 
 /* cursor */
@@ -334,9 +334,13 @@ a.frame{cursor:none}
   .tabs{column-gap:clamp(14px,3.5vw,24px)}
   .tabs button{font-size:18px;line-height:1.25;padding:6px 0}
   .tabs button span{pointer-events:none}
+  .shortcuts:has(button:nth-child(5)){flex-wrap:wrap;row-gap:0;padding-inline:12px}
 }
 @media (max-width:460px) and (orientation:portrait){
   .tabs:has(button:nth-child(4)){display:grid;grid-template-columns:repeat(2,max-content);column-gap:24px;justify-items:center}
+  .tabs:has(button:nth-child(5)){grid-template-columns:repeat(6,minmax(0,1fr));column-gap:0}
+  .tabs:has(button:nth-child(5)) button{grid-column:span 2}
+  .tabs:has(button:nth-child(5)) button:nth-child(n+4){grid-column:span 3}
 }
 @media (max-width:360px){
   .choices{gap:9px;padding-inline:8px}
@@ -510,10 +514,10 @@ const WORK = [
       {"t":"The Trust Fall","m":[["Role","Associate DOP"],["Director","Ishan Thatai"]],"f":[["work/yt-zhFBMIzcYMk.jpg",1.778,{"c":1,"yt":"zhFBMIzcYMk","u":"https://www.youtube.com/watch?v=zhFBMIzcYMk"}]]},
     ]},
     {"name":"Music Videos","short":"Music Videos","slug":"dop-horizontal-music-videos","items":[
-      {"t":"Sleep","d":"I shot and edited this one. The room sits in a deep blue that feels like the hour when you’re tired but your mind won’t switch off.","m":[["Role","DOP"],["Artist","Mezannine Bay"],["Director","Sayanta Bose"]],"f":[["work/yt-0jpLb0NdiWI.jpg",1.778,{"c":1,"yt":"0jpLb0NdiWI","u":"https://www.youtube.com/watch?v=0jpLb0NdiWI"}]]},
-      {"t":"Her Eyes","d":"The lights of Bombay keep going in the distance while the frame holds on to something more private. I shot this on an iPhone 16 Pro and a Sony FX30.","m":[["Role","DOP"],["Artist","NPJX"],["Director","Siddhart"]],"f":[["work/yt-bhWNMhQTI3M.jpg",1.778,{"c":1,"yt":"bhWNMhQTI3M","u":"https://www.youtube.com/watch?v=bhWNMhQTI3M"}]]},
-      {"t":"Pagal","d":"Streaks of blue light cut across a room where two people sit close enough for a glance to do most of the talking.","m":[["Role","Associate DOP"],["Artist","Zephyrtone"]],"f":[["work/yt-O0nDZVUlEfA.jpg",1.778,{"c":1,"yt":"O0nDZVUlEfA","u":"https://www.youtube.com/watch?v=O0nDZVUlEfA"}]]},
-      {"t":"Kana Yaari","d":"A fan-made take on ‘Kana Yaari’ that stays close to the two people in the frame. I like how much the shadows leave unsaid.","m":[["Role","Associate DOP"],["Artist","Kaifi Khalil"],["Format","Fan-made MV"]],"f":[["work/yt-Pk1tTQiF2t8.jpg",1.778,{"c":1,"yt":"Pk1tTQiF2t8","u":"https://www.youtube.com/watch?v=Pk1tTQiF2t8"}]]},
+      {"t":"Sleep","m":[["Role","DOP"],["Artist","Mezannine Bay"],["Director","Sayanta Bose"]],"f":[["work/yt-0jpLb0NdiWI.jpg",1.778,{"c":1,"yt":"0jpLb0NdiWI","u":"https://www.youtube.com/watch?v=0jpLb0NdiWI"}]]},
+      {"t":"Her Eyes","m":[["Role","DOP"],["Artist","NPJX"],["Director","Siddhart"]],"f":[["work/yt-bhWNMhQTI3M.jpg",1.778,{"c":1,"yt":"bhWNMhQTI3M","u":"https://www.youtube.com/watch?v=bhWNMhQTI3M"}]]},
+      {"t":"Pagal","m":[["Role","Associate DOP"],["Artist","Zephyrtone"]],"f":[["work/yt-O0nDZVUlEfA.jpg",1.778,{"c":1,"yt":"O0nDZVUlEfA","u":"https://www.youtube.com/watch?v=O0nDZVUlEfA"}]]},
+      {"t":"Kana Yaari","m":[["Role","Associate DOP"],["Artist","Kaifi Khalil"],["Format","Fan-made MV"]],"f":[["work/yt-Pk1tTQiF2t8.jpg",1.778,{"c":1,"yt":"Pk1tTQiF2t8","u":"https://www.youtube.com/watch?v=Pk1tTQiF2t8"}]]},
     ]},
     {"name":"Fashion Films","short":"Fashion Films","slug":"verticals-fashion-films","items":[
       {"t":"In Silence, In Chaos","m":[["Role","DOP"]],"f":[["work/in-silence.jpg",0.562,{"c":1,"v":"work/in-silence.mp4","u":"https://www.instagram.com/reel/C8PIO-fvhNK/"}]]},
@@ -537,20 +541,20 @@ const WORK = [
     {"name":"Studio & Social","short":"Studio & Social","items":[
       {"t":"Every Story Starts Somewhere","m":[["Role","Shot & Edited"],["Studio","TheGreydot Studio"]],"f":[["work/greydot-story.jpg",0.562,{"c":1,"v":"work/greydot-story.mp4","u":"https://www.instagram.com/p/DLjr0tHNm_S/"}]]},
       {"t":"Faizu Shaikh","m":[["Production","Quiki Media"]],"f":[["work/faizu.jpg",0.562,{"c":1,"v":"work/faizu.mp4","u":"https://www.instagram.com/reel/DQJMG8jDOID/?fqnt=MXI1eWw5OTA4Ymd4aQ=="}]]},
+      {"t":"BMW Bike on Road BTS","m":[["Role","AC and BTS"],["Studio","TheGreydot Studio"]],"f":[["work/greydot-bts.jpg",0.562,{"c":1,"v":"work/greydot-bts.mp4","u":"https://www.instagram.com/reel/DPoGO75k3pC/"}]]},
+      {"t":"MMT Malish","f":[["work/mmt-maalish.jpg",0.8,{"c":1,"u":"https://www.instagram.com/reel/DgU1L8iy8ti/"}]],"m":[["Role","Social Media BTS + Intro"]]},
     ]},
     {"name":"Vertical Drama","items":[
       {"t":"Notice Period","m":[["Role","DOP"],["Director","Farhan Zamma"],["Production","Salt Media"],["Format","Vertical Drama"]],"f":[["work/notice-period.jpg",0.562,{"c":1,"v":"work/notice-period.mp4","u":"https://www.instagram.com/reel/DTkomvaDD78/"}]]},
     ]},
   ]},
   {"name":"Selected Crew Credits","heading":"Selected\nCrew Credits","pre":"Camera & Lighting Department","groups":[
-    {"name":"Camera & BTS","short":"Camera","slug":"verticals-studios-media-houses-agencies","items":[
+    {"name":"Cam-Op","short":"Cam-Op","slug":"verticals-studios-media-houses-agencies","items":[
       {"t":"India’s Got Latent · Season 2","m":[["Role","Cam-Op"]],"f":[["work/latent.jpg",1.778,{"c":1,"yt":"B6NVvtIz9_Q","start":2957,"u":"https://www.youtube.com/watch?v=B6NVvtIz9_Q&t=2957s"}]]},
       {"t":"Mehfilz","m":[["Role","Cam-Op"],["Featuring","Pappon × Irshad Kamel"]],"f":[["work/mehfil.jpg",0.562,{"c":1,"v":"work/mehfil.mp4","u":"https://www.instagram.com/reel/DYwxDgVs5v7/"}]]},
       {"t":"Boss Baby aur Tamasha","m":[["Role","1st AC & Cam-Op"],["Platform","Kuku"],["DOP","Samrat Das"],["Format","Vertical Drama"]],"f":[["work/boss-baby.jpg",1,{"c":1,"u":"https://kukutv.app/show/boss-baby-aur-tamasha"}]]},
       {"t":"Batman × BMW Bike","m":[["Role","2nd Cam & Editor"],["Studio","TheGreydot Studio"]],"f":[["work/greydot-batman.jpg",0.562,{"c":1,"v":"work/greydot-batman-preview.mp4","u":"https://drive.google.com/file/d/1RIA6BFwR9IG9iViZN0T6fabx-RnxnuaR/view"}]]},
       {"t":"Tist × Vaseline","f":[["work/tist-vaseline.jpg",0.562,{"c":1,"u":"https://www.instagram.com/reel/DePSXTmqIet/?evlk=MWFsNmx0azV2aTl4Zg=="}]],"m":[["Role","2nd Cam"],["Studio","2383 Studios"]]},
-      {"t":"BMW Bike on Road BTS","m":[["Role","AC and BTS"],["Studio","TheGreydot Studio"]],"f":[["work/greydot-bts.jpg",0.562,{"c":1,"v":"work/greydot-bts.mp4","u":"https://www.instagram.com/reel/DPoGO75k3pC/"}]]},
-      {"t":"MMT Malish","f":[["work/mmt-maalish.jpg",0.8,{"c":1,"u":"https://www.instagram.com/reel/DgU1L8iy8ti/"}]],"m":[["Role","Social Media BTS + Intro"]]},
     ]},
     {"name":"Narrative Camera","short":"Narrative","slug":"assistant-cinematographer-short-films","items":[
       {"t":"The Silent Applause","m":[["Role","1st AC"],["Director","Abhimanyu Kanodia"],["DOP","Vishnu Tenkayala"]],"f":[["work/yt-PrIuXq5MSAc.jpg",1.778,{"c":1,"yt":"PrIuXq5MSAc","u":"https://www.youtube.com/watch?v=PrIuXq5MSAc"}]]},
@@ -560,6 +564,9 @@ const WORK = [
       {"t":"AHEM","m":[["Role","2nd AC"],["Director","Prakhar Ojha"],["DOP","Kunal Dhake"]],"f":[["work/yt-5501_D4IbHM.jpg",1.778,{"c":1,"yt":"5501_D4IbHM","u":"https://www.youtube.com/watch?v=5501_D4IbHM"}]]},
       {"t":"Abhav","m":[["Role","2nd AC"]],"f":[["work/yt-zsyonFU50fg.jpg",1.778,{"c":1,"yt":"zsyonFU50fg","u":"https://www.youtube.com/watch?v=zsyonFU50fg"}]]},
       {"t":"Love Ride","f":[["work/love-ride.jpg",2.381,{"c":1,"u":"https://drive.google.com/file/d/1rScDiRHJOPSx5TSQwUZ-T89DN0yZcxhh/view"}]],"m":[["Role","Focus Puller"]]},
+    ]},
+    {"name":"Music Videos","short":"Music Videos","slug":"selected-crew-credits-music-videos","items":[
+      {"t":"Snakes & Ladders","m":[["Role","2nd AC"],["DOP","Paul Varghese"]],"f":[["work/yt-KR-jtSEb_wQ.jpg",1.778,{"c":1,"yt":"KR-jtSEb_wQ","u":"https://www.youtube.com/watch?v=KR-jtSEb_wQ&list=RDKR-jtSEb_wQ&start_radio=1"}]]},
     ]},
     {"name":"Commercial Camera","short":"Commercial","slug":"assistant-cinematographer-tvc-dvc","items":[
       {"t":"Under Armour","m":[["Role","1st AC"],["Director & DOP","Suraj Vaishya"],["2nd unit DOP","Nirupam"],["Production","Karta Lucia & Hanji Production"]],"f":[["work/yt-A40JnjXz7xI.jpg",1.778,{"c":1,"yt":"A40JnjXz7xI","u":"https://www.youtube.com/watch?v=A40JnjXz7xI"}]]},
@@ -574,9 +581,10 @@ const WORK = [
       {"t":"Veronica’s","m":[["Role","1st AC & Gaffer"],["Director","Vedant"],["DOP","Suraj Vaishya"]],"f":[["work/veronicas-1.jpg",0.562,{"c":1,"v":"work/veronicas-1.mp4","u":"https://www.instagram.com/reel/DY4M0KTNr6p/"}],["work/veronicas-2.jpg",0.562,{"c":1,"v":"work/veronicas-2.mp4","u":"https://www.instagram.com/p/DY7PlDwNjSc/"}]]},
       {"t":"Smart Bazaar","m":[["Role","1st AC"],["DOP","Writuraj"]],"f":[["work/smart-bazaar-1.jpg",0.562,{"c":1,"v":"work/smart-bazaar-1.mp4","u":"https://www.instagram.com/reel/DMAsAWBPtyx/"}],["work/smart-bazaar-2.jpg",0.562,{"c":1,"v":"work/smart-bazaar-2.mp4","u":"https://www.instagram.com/reel/DMCUp_-saGF/"}]]},
     ]},
-    {"name":"Lighting & Music Videos","short":"Lighting & Music","items":[
-      {"t":"Untamed Euphoria","m":[["Role","Asst Gaffer"],["Director","Vedant"],["DOP","Suraj Vaishya"]],"f":[["work/yt-3jpbquQnDmI.jpg",1.778,{"c":1,"yt":"3jpbquQnDmI","u":"https://www.youtube.com/watch?v=3jpbquQnDmI"}]]},
-      {"t":"Snakes & Ladders","m":[["Role","2nd AC"],["DOP","Paul Varghese"]],"f":[["work/yt-KR-jtSEb_wQ.jpg",1.778,{"c":1,"yt":"KR-jtSEb_wQ","u":"https://www.youtube.com/watch?v=KR-jtSEb_wQ&list=RDKR-jtSEb_wQ&start_radio=1"}]]},
+    {"name":"Lighting & Electrical Department","short":"Lighting & Electrical","slug":"selected-crew-credits-lighting-music-videos","items":[
+      {"t":"Untamed Euphoria","m":[["Role","Asst Gaffer"],["Director","Vedant"],["DOP","Suraj Vaishya"],["Designer","Maheka Mirpuri"]],"f":[["work/yt-3jpbquQnDmI.jpg",1.778,{"c":1,"yt":"3jpbquQnDmI","u":"https://www.youtube.com/watch?v=3jpbquQnDmI"}]]},
+      {"t":"Bombay se Beyond","m":[["Role","Gaffer"],["DOP & Director","Vedaant (LimitedEditionBoy)"],["2nd Cam","Suraj Vaishya"],["Designer","Maheka Mirpuri"]],"f":[["work/bombay-se-beyond-wide.jpg",1.7777777778,{"c":1,"u":"https://www.instagram.com/reel/DeTx7rBOUE8/?jplx=d2N4aW92enA4Yjdi","v":"work/bombay-se-beyond-preview.mp4"}]]},
+      {"t":"GOD(?)","m":[["Role","Co-DP & Gaffer"],["Director","Anushka Negi"],["DOP","Suraj Vaishya"]],"f":[["work/fashion-codp-poster.jpg",1.333,{"c":1,"v":"work/fashion-codp.mp4","u":"https://www.instagram.com/reel/DYcQdSaM2ye/"}]]},
     ]},
   ]},
 ];
