@@ -380,11 +380,8 @@ a.frame{cursor:none}
 }
 .stills.copy::after{background-color:#09090b82}
 /* Fade the rotating backdrop to matte black before the reading area. */
-.about,.contact{
+.contact{
   background:linear-gradient(to bottom,transparent,var(--bg) min(8vh,72px));
-}
-.about{
-  background:linear-gradient(to bottom,transparent,var(--bg) min(8vh,72px),var(--bg) calc(100% - min(5vh,48px)),transparent);
 }
 .gallery,.chap,.about,.contact{--mid:#c1c1c1}
 .chap .label,.choices button{color:#e8e8e8}
@@ -813,6 +810,8 @@ function jump(g) {
     el, chapter: segs.find(g => g.el === el)?.chapter,
     copy: el.id === 'about' || el.id === 'contact'
   }));
+  const aboutSection = sections.find(section => section.el.id === 'about');
+  const easeFade = t => t * t * (3 - 2 * t);
   let activeSlide, requestedImage, small, previousPhoto;
   // Move all assignments around the same shuffled ring, without advancing a film.
   let rotation = 0, rotationTimer;
@@ -867,9 +866,14 @@ function jump(g) {
 
   function syncBackdrop(y, vh, introProgress) {
     const coverage = clamp((introProgress - .22) / .65);
-    if (+backdrop.style.opacity !== coverage) backdrop.style.opacity = coverage;
-    if (onStage !== (coverage === 1)) {
-      onStage = coverage === 1;
+    // Ease out the fixed image before the Bio enters and restore it after About.
+    const aboutIn = easeFade(clamp((y - aboutSection.top + 1.35 * vh) / (.70 * vh)));
+    const aboutOut = easeFade(clamp((y - aboutSection.bottom) / (.48 * vh)));
+    const darkness = aboutIn * (1 - aboutOut);
+    const opacity = coverage * (1 - darkness);
+    if (+backdrop.style.opacity !== opacity) backdrop.style.opacity = opacity;
+    if (onStage !== (opacity === 1)) {
+      onStage = opacity === 1;
       schedulePhoto();
     }
     // Select by viewport position, including the spaces in between deck animations.
@@ -1033,6 +1037,7 @@ function jump(g) {
   // Keep each group together. On narrow phones, use two rows for wide groups.
   function layout() {
     for (const section of sections) section.top = section.el.offsetTop;
+    aboutSection.bottom = aboutSection.top + aboutSection.el.offsetHeight;
     const mobile = innerWidth < 760;
     const feature = document.querySelector('.gallery.big');
     const peek = clamp(innerHeight * .09, 52, 90);
