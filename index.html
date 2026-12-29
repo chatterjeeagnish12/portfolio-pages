@@ -63,6 +63,12 @@ img{display:block;max-width:100%}
 }
 @media (prefers-contrast:more){.intro h1{color:#e38b89}}
 .intro h1 span{display:block}
+.intro .featured-lead{
+  position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:0 5vw;
+  text-align:center;font-size:clamp(42px,8vw,112px);line-height:1;letter-spacing:-.045em;
+  color:var(--fg);text-shadow:0 2px 20px #000c;pointer-events:none;
+  opacity:0;visibility:hidden
+}
 .intro .roles{margin:clamp(14px,2.7vh,38px) 0 0;color:#e4e1dc;text-shadow:0 1px 8px #000}
 .intro .role-primary{margin:0;font-size:clamp(20px,2.15vw,38px);font-weight:700;line-height:1.1;letter-spacing:-.035em}
 .intro .role-secondary{margin:7px 0 0;font-size:clamp(12px,1.02vw,18px);font-weight:500;line-height:1.4;max-width:42ch;text-wrap:balance}
@@ -383,6 +389,10 @@ a.frame{cursor:none}
 .contact{
   background:linear-gradient(to bottom,transparent,var(--bg) min(8vh,72px));
 }
+/* Hold the reading surface matte while the next chapter's still returns below it. */
+.about{
+  background:linear-gradient(to bottom,var(--bg),var(--bg) calc(100% - min(5vh,42px)),transparent);
+}
 .gallery,.chap,.about,.contact{--mid:#c1c1c1}
 .chap .label,.choices button{color:#e8e8e8}
 .choices button,.choices small{text-shadow:0 1px 3px #000,0 1px 10px #0009}
@@ -418,6 +428,7 @@ a.frame{cursor:none}
         <p class="role-secondary">Associate Cinematographer, WICA<br>Bombay &amp; Calcutta</p>
       </div>
     </div>
+    <h2 class="featured-lead" id="featured-lead">Featured Work</h2>
     <a id="guide" class="guide" href="#featured">Scroll down for featured work</a>
   </div>
 </header>
@@ -873,7 +884,7 @@ function jump(g) {
     const coverage = clamp((introProgress - .22) / .65);
     // Ease out the fixed image before the Bio enters and restore it after About.
     const aboutIn = easeFade(clamp((y - aboutSection.top + 1.35 * vh) / (.70 * vh)));
-    const aboutOut = easeFade(clamp((y - aboutSection.bottom) / (.48 * vh)));
+    const aboutOut = ramp(y, aboutSection.bottom - .48 * vh, aboutSection.bottom);
     const darkness = aboutIn * (1 - aboutOut);
     let veil = 0;
     for (const work of workSections) {
@@ -1121,6 +1132,7 @@ function jump(g) {
   });
 
   const hero = document.getElementById('hero'), herobg = document.getElementById('herobg');
+  const featuredLead = document.getElementById('featured-lead');
   const portrait = document.getElementById('portrait');
   const bar = document.getElementById('bar'), cur = document.getElementById('cur'), chapEl = document.getElementById('chapname');
   let lastCur = '', lastChap = null;
@@ -1223,6 +1235,15 @@ function jump(g) {
     guide.style.visibility = ip < .5 ? "visible" : "hidden";
     const heroExit = ramp(ip, .13, .52);
     const heroRecede = ramp(ip, .62, 1);
+    // Use the existing opening beat, not another section or another gallery.
+    const featuredIn = ramp(ip, .43, .62), featuredOut = ramp(ip, .81, .99);
+    const featuredAlpha = featuredIn * (1 - featuredOut);
+    featuredLead.style.opacity = featuredAlpha;
+    featuredLead.style.visibility = featuredAlpha > 0 ? 'visible' : 'hidden';
+    if (!reduce) {
+      featuredLead.style.transform = `translateY(${(1 - featuredIn) * 7 - featuredOut * 9}px)`;
+      featuredLead.style.filter = `blur(${(1 - featuredIn + featuredOut) * 3}px)`;
+    }
     if (!reduce && ip < 1) {
       hero.style.transform = `translate3d(${mx * -8}px,${my * -1.2 - 3 * heroExit}vh,0) scale(${1 - heroExit * .035})`;
       hero.style.filter = `blur(${heroExit * 5}px)`;
